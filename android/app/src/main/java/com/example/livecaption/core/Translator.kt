@@ -25,7 +25,7 @@ class Translator(private val client: ChatClient, assets: AssetManager, glossary:
         val examples = JSONArray(assets.open("prompts/translate-examples.json").bufferedReader().use { it.readText() })
         for (i in 0 until examples.length()) {
             val e = examples.getJSONObject(i)
-            add(ChatMessage(ChatMessage.ROLE_USER, e.getString("en")))
+            add(ChatMessage(ChatMessage.ROLE_USER, input(e.getString("en"))))
             add(ChatMessage(ChatMessage.ROLE_ASSISTANT, e.getString("ja")))
         }
     }
@@ -34,9 +34,12 @@ class Translator(private val client: ChatClient, assets: AssetManager, glossary:
     fun translate(english: String): Flow<String> =
         client.completeChatStreaming(
             ChatCompletionRequest(
-                messages = prefix + ChatMessage(ChatMessage.ROLE_USER, english),
+                messages = prefix + ChatMessage(ChatMessage.ROLE_USER, input(english)),
                 temperature = 0.2f,
                 maxTokens = 120,
             )
         ).map { it.delta }.filter { it.isNotEmpty() }
+
+    /** 話しかけられたと受け取って返事をしないよう、訳す英語であることを示す形で渡す。 */
+    private fun input(english: String) = "English: $english"
 }

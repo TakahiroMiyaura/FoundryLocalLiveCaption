@@ -7,11 +7,10 @@ Transcription and translation run on [Foundry Local](https://github.com/microsof
 
 ```mermaid
 flowchart LR
-    Cap["Audio<br/>PCM 16kHz / mono / 16bit"] --> Asr["Transcription<br/>Nemotron (live)"]
-    Asr --> Seg["Sentence splitting<br/>pauses, end marks, word count"]
-    Seg --> Tr["Translation<br/>chat model + glossary"]
-    Tr --> View["Subtitles<br/>saved as Markdown"]
+    Cap["Audio"] --> Asr["Transcription"] --> Seg["Sentence splitting"] --> Tr["Translation"] --> View["Subtitles"]
 ```
+
+Audio (PCM 16kHz, mono, 16bit) is transcribed live by Nemotron, split into sentences by pauses, sentence endings and word count, and translated by a chat model with the glossary. Subtitles are shown on screen and saved as Markdown.
 
 | | Windows | Android |
 |---|---|---|
@@ -53,6 +52,7 @@ Requirements:
 
 - An arm64 device with Android 13 (API 33) or later
 - JDK 17 or later
+- Android SDK (installed with [Android Studio](https://developer.android.com/studio)). Set the `ANDROID_HOME` environment variable to the SDK folder, or open `android/` in Android Studio once so that it creates `local.properties`
 - [GitHub CLI](https://cli.github.com/) (used to fetch the SDK)
 
 The Foundry Local for Android AAR is not included in this repository. Fetch it from GitHub Releases before building.

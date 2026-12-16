@@ -7,11 +7,10 @@
 
 ```mermaid
 flowchart LR
-    Cap["音声<br/>PCM 16kHz / mono / 16bit"] --> Asr["文字起こし<br/>Nemotron（ライブ）"]
-    Asr --> Seg["文の区切り<br/>話の間・文末・語数"]
-    Seg --> Tr["翻訳<br/>チャットモデル＋用語集"]
-    Tr --> View["字幕の表示<br/>Markdown で保存"]
+    Cap["音声"] --> Asr["文字起こし"] --> Seg["文の区切り"] --> Tr["翻訳"] --> View["字幕"]
 ```
+
+音声（PCM 16kHz・モノラル・16bit）を Nemotron でライブに文字起こしし、話の間・文末・語数で文に区切って、チャットモデルが用語集を見ながら訳します。字幕は画面に出し、Markdown にも保存します。
 
 | | Windows | Android |
 |---|---|---|
@@ -53,6 +52,7 @@ dotnet run --project src/LiveCaption.App
 
 - Android 13（API 33）以上、arm64 の端末
 - JDK 17 以上
+- Android SDK（[Android Studio](https://developer.android.com/studio) で入れたもの）。環境変数 `ANDROID_HOME` に SDK のフォルダを設定するか、`android/` を Android Studio で一度開いて `local.properties` を作る
 - [GitHub CLI](https://cli.github.com/)（SDK の取得に使う）
 
 Foundry Local for Android の AAR はリポジトリに含めていません。GitHub Releases から取得してからビルドします。

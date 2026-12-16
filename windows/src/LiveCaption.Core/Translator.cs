@@ -33,7 +33,7 @@ public sealed class Translator(IModel chatModel, string systemPrompt, IReadOnlyL
         if (_primedTurns == 0) await PrepareAsync(ct);
 
         using var request = new Request()
-            .AddItem(MessageItem.User(english), takeOwnership: true)
+            .AddItem(MessageItem.User(Input(english)), takeOwnership: true)
             .SetOptions(Options());
         try
         {
@@ -56,7 +56,7 @@ public sealed class Translator(IModel chatModel, string systemPrompt, IReadOnlyL
         using var request = new Request().AddItem(MessageItem.System(systemPrompt), takeOwnership: true);
         for (var i = 0; i < examples.Count; i++)
         {
-            request.AddItem(MessageItem.User(examples[i].En), takeOwnership: true);
+            request.AddItem(MessageItem.User(Input(examples[i].En)), takeOwnership: true);
             if (i < examples.Count - 1) request.AddItem(MessageItem.Assistant(examples[i].Ja), takeOwnership: true);
         }
         request.SetOptions(Options());
@@ -72,6 +72,9 @@ public sealed class Translator(IModel chatModel, string systemPrompt, IReadOnlyL
         session.SetStreaming(true);
         return session;
     }
+
+    /// <summary>話しかけられたと受け取って返事をしないよう、訳す英語であることを示す形で渡す。</summary>
+    static string Input(string english) => $"English: {english}";
 
     static RequestOptions Options() => new() { Search = new SearchOptions { Temperature = 0.2f, MaxOutputTokens = 120 } };
 
