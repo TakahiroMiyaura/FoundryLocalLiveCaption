@@ -134,11 +134,11 @@ class CaptionViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(running = true) }
         setStatus("字幕を出しています（${pcmFile?.name ?: "マイク"}）")
         job = viewModelScope.launch {
-            if (glossaryPath != engineGlossary) {
-                engine.useGlossary(loadGlossary(glossaryPath))
-                engineGlossary = glossaryPath
-            }
             try {
+                if (glossaryPath != engineGlossary) {
+                    engine.useGlossary(loadGlossary(glossaryPath))
+                    engineGlossary = glossaryPath
+                }
                 TranscriptWriter(file).use { writer ->
                     engine.run(pcmFile?.let(::filePcm) ?: micPcm()).collect { e ->
                         if (e is CaptionEvent.TranslationUpdated && e.isComplete) {

@@ -24,6 +24,7 @@ public sealed record TranslationUpdated(int Id, string Japanese, bool IsComplete
 
 /// <summary>
 /// 音声 → 文字起こし → 文の区切り → 翻訳。それぞれを別のタスクで回し、訳している間も音声を取りこぼさない。
+/// どれかが失敗したら全体を止め、その例外を返す。
 /// </summary>
 public sealed class CaptionPipeline(LiveTranscriber transcriber, Translator translator)
 {
@@ -31,6 +32,8 @@ public sealed class CaptionPipeline(LiveTranscriber transcriber, Translator tran
 
     public async IAsyncEnumerable<CaptionEvent> RunAsync(IAudioSource source, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var token = stop.Token;
         var events = Channel.CreateUnbounded<CaptionEvent>(new() { SingleReader = true });
         var sentences = Channel.CreateUnbounded<Sentence>(new() { SingleReader = true });
         var segmenter = new SentenceSegmenter();
@@ -56,11 +59,17 @@ public sealed class CaptionPipeline(LiveTranscriber transcriber, Translator tran
             }
         }
 
-        var feed = Task.Run(async () =>
+        Task Run(Func<Task> body) => Task.Run(async () =>
+        {
+            try { await body(); }
+            catch { stop.Cancel(); throw; }
+        });
+
+        var feed = Run(async () =>
         {
             try
             {
-                await foreach (var pcm in source.ReadAsync(ct))
+                await foreach (var pcm in source.ReadAsync(token))
                 {
                     transcriber.Append(pcm);
                     Interlocked.Add(ref fedBytes, pcm.Length);
@@ -70,13 +79,13 @@ public sealed class CaptionPipeline(LiveTranscriber transcriber, Translator tran
             {
                 transcriber.Complete();
             }
-        }, ct);
+        });
 
-        var transcribe = Task.Run(async () =>
+        var transcribe = Run(async () =>
         {
             try
             {
-                await foreach (var segment in transcriber.ReadAsync(ct))
+                await foreach (var segment in transcriber.ReadAsync(token))
                 {
                     Update(s => segment.IsFinal ? [s.Complete()] : [.. s.Append(segment.Text, clock.Elapsed)]);
                 }
@@ -86,34 +95,42 @@ public sealed class CaptionPipeline(LiveTranscriber transcriber, Translator tran
                 Update(s => [s.Complete()]);
                 sentences.Writer.Complete();
             }
-        }, ct);
+        });
 
-        var tick = Task.Run(async () =>
+        var tick = Run(async () =>
         {
             using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(200));
-            while (!transcribe.IsCompleted && await timer.WaitForNextTickAsync(ct))
+            while (!transcribe.IsCompleted && await timer.WaitForNextTickAsync(token))
             {
                 Update(s => [s.Tick(clock.Elapsed)]);
             }
-        }, ct);
+        });
 
-        var translate = Task.Run(async () =>
+        var translate = Run(async () =>
         {
-            await foreach (var sentence in sentences.Reader.ReadAllAsync(ct))
+            await foreach (var sentence in sentences.Reader.ReadAllAsync(token))
             {
                 var ja = new StringBuilder();
-                await foreach (var token in translator.TranslateAsync(sentence.English, ct))
+                await foreach (var text in translator.TranslateAsync(sentence.English, token))
                 {
-                    ja.Append(token);
+                    ja.Append(text);
                     events.Writer.TryWrite(new TranslationUpdated(sentence.Id, ja.ToString().Trim(), false, Stopwatch.GetElapsedTime(sentence.CommittedAt)));
                 }
                 events.Writer.TryWrite(new TranslationUpdated(sentence.Id, ja.ToString().Trim(), true, Stopwatch.GetElapsedTime(sentence.CommittedAt)));
             }
-        }, ct);
+        });
 
-        _ = Task.WhenAll(feed, transcribe, tick, translate)
-            .ContinueWith(t => events.Writer.TryComplete(t.Exception?.GetBaseException()), TaskScheduler.Default);
+        var all = Task.WhenAll(feed, transcribe, tick, translate);
+        _ = all.ContinueWith(t => events.Writer.TryComplete(t.Exception?.InnerException), TaskScheduler.Default);
 
-        await foreach (var e in events.Reader.ReadAllAsync(ct)) yield return e;
+        try
+        {
+            await foreach (var e in events.Reader.ReadAllAsync(ct)) yield return e;
+        }
+        finally
+        {
+            stop.Cancel();
+            try { await all; } catch { }
+        }
     }
 }
