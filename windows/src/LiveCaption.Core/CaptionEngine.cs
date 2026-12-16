@@ -21,7 +21,7 @@ public sealed record CaptionEngineOptions
 }
 
 /// <summary>
-/// Foundry Local の準備から字幕を流すまで。CLI とアプリで共通に使う。
+/// Foundry Local の準備から字幕を流すまで。
 /// 作るときにモデルを読み込み、<see cref="RunAsync"/> は何度でも呼べる。
 /// </summary>
 public sealed class CaptionEngine : IAsyncDisposable
