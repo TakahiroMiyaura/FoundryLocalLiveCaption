@@ -1,0 +1,11 @@
+{
+  "title": "AI の技術講演（例）",
+  "terms": [
+    { "term": "Foundry Local", "heard": ["foundry low cal"] },
+    { "term": "GA", "ja": "一般提供（GA）", "heard": ["G eight", "G A"], "note": "generally available" },
+    { "term": "public preview", "ja": "パブリック プレビュー" },
+    { "term": "on-device", "ja": "オンデバイス" },
+    { "term": "Microsoft 365", "heard": ["Microsoft three hundred sixty five"] },
+    { "term": "cold start", "ja": "コールド スタート", "heard": ["code start"] }
+  ]
+}

@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+local.properties
+captures/
+
+# Foundry Local for Android の SDK は libs/fetch-sdk.ps1 で GitHub Releases から取得する
+libs/*.aar
+libs/*.sha256
+libs/*.txt
+libs/*.md
