@@ -31,6 +31,13 @@ flowchart LR
 
 推論はすべてアプリのプロセスの中で行われ、HTTP の通信も発生しません。
 
+## 解説記事
+
+このアプリの設計と実装は、Zenn の記事で紹介しています。
+
+- [Foundry Localで英語の講演を端末の中だけで日本語字幕にする - Windows編](https://zenn.dev/miyaura/articles/foundrylocal-caption-part1-windows-d5820978daebf2)
+- [Foundry Localで英語の講演を端末の中だけで日本語字幕にする - Android・XREAL AURA編](https://zenn.dev/miyaura/articles/foundrylocal-caption-part2-android-7ea2fc4220d2c6)
+
 ## Windows で動かす
 
 必要なもの:

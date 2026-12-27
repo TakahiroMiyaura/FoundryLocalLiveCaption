@@ -31,6 +31,13 @@ Both apps **embed** Foundry Local. They do not use the Foundry Local service (th
 
 All inference runs inside the app process, with no HTTP traffic.
 
+## Articles
+
+The design and implementation of these apps are explained in two articles on Zenn (in Japanese).
+
+- [Foundry Localで英語の講演を端末の中だけで日本語字幕にする - Windows編](https://zenn.dev/miyaura/articles/foundrylocal-caption-part1-windows-d5820978daebf2)
+- [Foundry Localで英語の講演を端末の中だけで日本語字幕にする - Android・XREAL AURA編](https://zenn.dev/miyaura/articles/foundrylocal-caption-part2-android-7ea2fc4220d2c6)
+
 ## Run on Windows
 
 Requirements:
